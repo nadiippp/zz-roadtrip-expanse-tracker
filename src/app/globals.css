@@ -1,0 +1,150 @@
+@import "tailwindcss";
+
+:root {
+  --bg-ground: #f6f3ec;
+  --bg-surface: #ffffff;
+  --bg-subtle: #efebe1;
+  --ink-primary: #1b2f42;
+  --ink-secondary: #4a5b6c;
+  --border-hairline: #e2dcd0;
+  --accent-terracotta: #b84722;
+  --accent-terracotta-hover: #9e3b1b;
+  --accent-amber: #d99326;
+  --accent-navy: #1d3557;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--bg-ground);
+    color: var(--ink-primary);
+  }
+
+  body {
+    background-color: var(--bg-ground);
+    color: var(--ink-primary);
+    font-family: var(--font-dm-sans), system-ui, -apple-system, sans-serif;
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-jakarta), system-ui, -apple-system, sans-serif;
+  }
+
+  a[href],
+  button:not(:disabled),
+  summary,
+  select:not(:disabled),
+  label[for],
+  input[type="checkbox"]:not(:disabled),
+  input[type="radio"]:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  [role="tab"]:not([aria-disabled="true"]),
+  [role="switch"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  select:disabled,
+  input:disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent-terracotta);
+    outline-offset: 2px;
+  }
+}
+
+/* Highway dashed line identity motif inspired by the ZZ Roadtrip logo */
+.highway-dash {
+  background-image: repeating-linear-gradient(
+    to right,
+    #d99326 0px,
+    #d99326 10px,
+    transparent 10px,
+    transparent 18px
+  );
+  height: 3px;
+}
+
+.highway-dash-subtle {
+  background-image: repeating-linear-gradient(
+    to right,
+    #cfc7b8 0px,
+    #cfc7b8 6px,
+    transparent 6px,
+    transparent 12px
+  );
+  height: 2px;
+}
+
+/* Purposeful micro-interactions (MOTION 2) */
+@keyframes sheetSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes modalScaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes rowFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-sheet-up {
+  animation: sheetSlideUp 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-modal-in {
+  animation: modalScaleIn 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-row-in {
+  animation: rowFadeIn 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .animate-sheet-up,
+  .animate-modal-in,
+  .animate-row-in {
+    animation: none !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,72 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum ExpenseCategory {
+  BBM
+  TOL
+  FERI
+  MAKAN
+  PENGINAPAN
+  JAJAN
+  LAINNYA
+}
+
+enum Checkpoint {
+  PEKANBARU
+  JAMBI
+  PALEMBANG
+  LAMPUNG
+  BAKAUHENI
+  MERAK
+  CIBUBUR
+}
+
+enum TrafficCondition {
+  LANCAR
+  RAMAI_LANCAR
+  PADAT
+  MACET
+}
+
+model TrafficStatus {
+  id         String           @id
+  segment    String
+  condition  TrafficCondition
+  note       String
+  reportedBy String
+  updatedAt  DateTime         @updatedAt
+}
+
+model User {
+  id          String    @id
+  name        String    @unique
+  slug        String    @unique
+  initials    String
+  accentColor String
+  createdAt   DateTime  @default(now())
+  expenses    Expense[]
+}
+
+model Expense {
+  id          String          @id @default(cuid())
+  userId      String
+  user        User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  amount      Int
+  category    ExpenseCategory
+  description String
+  date        DateTime
+  checkpoint  Checkpoint?
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+
+  @@index([userId, date])
+  @@index([category])
+  @@index([checkpoint])
+}
