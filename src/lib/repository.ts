@@ -791,3 +791,158 @@ export async function updateTrafficStatus(input: {
     mapsUrl,
   };
 }
+
+function slugifyFamilyName(name: string): string {
+  const base = name
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+  return base || `family-${Date.now()}`;
+}
+
+export async function createFamilyUser(input: {
+  name: string;
+  initials: string;
+  accentColor: string;
+}): Promise<FamilyUser> {
+  const slug = slugifyFamilyName(input.name);
+  const id = slug;
+
+  if (isDemoMode()) {
+    const state = getDemoState();
+    const exists = state.users.some(
+      (u) =>
+        u.id === id || u.name.toLowerCase() === input.name.trim().toLowerCase()
+    );
+    if (exists) {
+      throw new Error("Nama keluarga sudah terdaftar");
+    }
+    const created: FamilyUser = {
+      id,
+      slug,
+      name: input.name.trim(),
+      initials: input.initials.trim().toUpperCase().slice(0, 2),
+      accentColor: input.accentColor,
+      totalSpent: 0,
+      expenseCount: 0,
+    };
+    state.users.push(created);
+    return created;
+  }
+
+  const created = await prisma.user.create({
+    data: {
+      id,
+      slug,
+      name: input.name.trim(),
+      initials: input.initials.trim().toUpperCase().slice(0, 2),
+      accentColor: input.accentColor,
+    },
+  });
+
+  return {
+    id: created.id,
+    slug: created.slug,
+    name: created.name,
+    initials: created.initials,
+    accentColor: created.accentColor,
+    totalSpent: 0,
+    expenseCount: 0,
+  };
+}
+
+export async function updateFamilyUser(
+  id: string,
+  input: {
+    name?: string;
+    initials?: string;
+    accentColor?: string;
+  }
+): Promise<FamilyUser | null> {
+  if (isDemoMode()) {
+    const state = getDemoState();
+    const idx = state.users.findIndex((u) => u.id === id);
+    if (idx === -1) return null;
+    const current = state.users[idx];
+    const updated: FamilyUser = {
+      ...current,
+      name: input.name !== undefined ? input.name.trim() : current.name,
+      initials:
+        input.initials !== undefined
+          ? input.initials.trim().toUpperCase().slice(0, 2)
+          : current.initials,
+      accentColor: input.accentColor ?? current.accentColor,
+    };
+    state.users[idx] = updated;
+    state.expenses = state.expenses.map((e) =>
+      e.userId === id
+        ? {
+            ...e,
+            user: {
+              id: updated.id,
+              name: updated.name,
+              initials: updated.initials,
+              accentColor: updated.accentColor,
+            },
+          }
+        : e
+    );
+    return updated;
+  }
+
+  const updated = await prisma.user.update({
+    where: { id },
+    data: {
+      ...(input.name !== undefined ? { name: input.name.trim() } : {}),
+      ...(input.initials !== undefined
+        ? { initials: input.initials.trim().toUpperCase().slice(0, 2) }
+        : {}),
+      ...(input.accentColor !== undefined
+        ? { accentColor: input.accentColor }
+        : {}),
+    },
+  });
+
+  return {
+    id: updated.id,
+    slug: updated.slug,
+    name: updated.name,
+    initials: updated.initials,
+    accentColor: updated.accentColor,
+  };
+}
+
+export async function deleteFamilyUser(id: string): Promise<boolean> {
+  if (isDemoMode()) {
+    const state = getDemoState();
+    const idx = state.users.findIndex((u) => u.id === id);
+    if (idx === -1) return false;
+    state.users.splice(idx, 1);
+    state.expenses = state.expenses.filter((e) => e.userId !== id);
+    return true;
+  }
+
+  try {
+    await prisma.user.delete({ where: { id } });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export async function resetExpenses(userId?: string): Promise<number> {
+  if (isDemoMode()) {
+    const state = getDemoState();
+    const before = state.expenses.length;
+    state.expenses = userId
+      ? state.expenses.filter((e) => e.userId !== userId)
+      : [];
+    return before - state.expenses.length;
+  }
+
+  const result = await prisma.expense.deleteMany({
+    where: userId ? { userId } : {},
+  });
+  return result.count;
+}

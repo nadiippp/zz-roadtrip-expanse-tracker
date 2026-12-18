@@ -206,7 +206,15 @@ export function FamilyLoginClient({
 
       <footer className="w-full max-w-4xl mx-auto px-4 sm:px-6 py-5 border-t border-[#E2DCD0] text-xs text-[#4A5B6C] flex flex-wrap items-center justify-between gap-2">
         <span>ZZ Roadtrip Expanse Tracker</span>
-        <span>Rute Pekanbaru ke Cibubur</span>
+        <div className="flex items-center gap-4">
+          <span>Rute Pekanbaru ke Cibubur</span>
+          <a
+            href="/admin"
+            className="font-semibold text-[#1B2F42] hover:text-[#B84722] underline underline-offset-2"
+          >
+            Mode Admin
+          </a>
+        </div>
       </footer>
     </div>
   );
