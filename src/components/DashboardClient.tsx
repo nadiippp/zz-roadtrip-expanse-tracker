@@ -231,8 +231,14 @@ export function DashboardClient({
       <header className="sticky top-0 z-30 bg-white border-b border-[#E2DCD0]">
         <div className="highway-dash w-full" aria-hidden="true" />
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-          {/* Logo & Title */}
-          <div className="flex items-center gap-2.5 min-w-0">
+          {/* Logo & Title (Click to return to homepage) */}
+          <button
+            type="button"
+            onClick={handleLogout}
+            aria-label="Kembali ke halaman awal"
+            title="Kembali ke halaman awal"
+            className="flex items-center gap-2.5 min-w-0 text-left rounded-xl py-1 pr-2 -ml-1 pl-1 hover:bg-[#F6F3EC] active:scale-[0.98] transition-all"
+          >
             <img
               src="/logo.jpg"
               alt="Logo ZZ Roadtrip Expanse Tracker"
@@ -249,7 +255,7 @@ export function DashboardClient({
                 Pekanbaru ke Cibubur
               </p>
             </div>
-          </div>
+          </button>
 
           {/* Right Controls: Quick-Add (desktop) + Family Switcher */}
           <div className="flex items-center gap-2.5 shrink-0">
