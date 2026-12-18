@@ -1,14 +1,8 @@
+import { PrismaClient, TrafficCondition } from "@prisma/client";
 import {
-  PrismaClient,
-  ExpenseCategory,
-  Checkpoint,
-  TrafficCondition,
-} from "@prisma/client";
-import {
+  LEGACY_SAMPLE_EXPENSE_DESCRIPTIONS,
   SEED_FAMILIES,
-  SEED_EXPENSES,
   SEED_TRAFFIC_STATUSES,
-  buildSeedDate,
 } from "../src/lib/seed-data";
 
 const prisma = new PrismaClient();
@@ -29,26 +23,17 @@ async function main() {
     });
   }
 
-  const existingCount = await prisma.expense.count();
-  if (existingCount === 0) {
-    const now = new Date();
-    await prisma.expense.createMany({
-      data: SEED_EXPENSES.map((item) => ({
-        userId: item.userId,
-        amount: item.amount,
-        category: item.category as ExpenseCategory,
-        description: item.description,
-        date: buildSeedDate(item.daysAgo, item.hour, item.minute, now),
-        checkpoint: item.checkpoint ? (item.checkpoint as Checkpoint) : null,
-      })),
-    });
-    console.log(
-      `Inserted ${SEED_FAMILIES.length} families and ${SEED_EXPENSES.length} sample expenses.`
-    );
-  } else {
-    console.log(
-      `Families synced (${SEED_FAMILIES.length}). Skipped sample expenses because ${existingCount} records already exist.`
-    );
+  // Remove any previously seeded sample expenses so all families start clean at Rp 0
+  const removed = await prisma.expense.deleteMany({
+    where: {
+      description: {
+        in: LEGACY_SAMPLE_EXPENSE_DESCRIPTIONS,
+      },
+    },
+  });
+
+  if (removed.count > 0) {
+    console.log(`Removed ${removed.count} legacy sample expenses.`);
   }
 
   for (const traffic of SEED_TRAFFIC_STATUSES) {
@@ -65,7 +50,9 @@ async function main() {
     });
   }
 
-  console.log(`Synced ${SEED_TRAFFIC_STATUSES.length} route traffic segments.`);
+  console.log(
+    `Synced ${SEED_FAMILIES.length} families and ${SEED_TRAFFIC_STATUSES.length} route traffic segments (0 sample expenses).`
+  );
 }
 
 main()
